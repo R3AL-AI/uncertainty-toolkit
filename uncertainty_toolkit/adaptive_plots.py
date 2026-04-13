@@ -126,7 +126,7 @@ def plot_routing_performance_table(rows: list[dict], output_dir: Path):
     table.auto_set_font_size(False)
     table.set_fontsize(9)
     table.scale(1.0, 1.35)
-    ax.set_title("Adaptive Routing Performance", pad=12)
+    ax.set_title("Soft-Fusion Routing Performance", pad=12)
     fig.tight_layout()
 
     output_dir.mkdir(parents=True, exist_ok=True)

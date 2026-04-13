@@ -69,7 +69,7 @@ def routing_performance_table(
     final_probs = result.probabilities.cpu()
     final_preds = final_probs.argmax(dim=1)
     rows.append({
-        "model": "router",
+        "model": "soft_fusion_router",
         "accuracy": float((final_preds == labels).float().mean().item()),
         "ece": UncertaintyRouter._expected_calibration_error(final_probs, labels, n_bins=n_bins),
         "mean_ue": float(result.routing_score.mean().item()),

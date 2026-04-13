@@ -267,7 +267,7 @@ The router returns final predictions, selected model indices, per-model uncertai
 |------|-------------|
 | `risk_coverage_curve.png` | Accuracy vs coverage for epistemic-only and combined abstention |
 | `routing_ua_ue_decision_map.png` | Routed/fused decisions in selected-model `(Ua, Ue)` space |
-| `routing_performance_table.png` | Individual models vs routed/fused output with accuracy, mean uncertainty, and ECE |
+| `routing_performance_table.png` | Individual models vs `soft_fusion_router` output with accuracy, mean uncertainty, and ECE |
 
 Run:
 
