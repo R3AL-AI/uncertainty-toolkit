@@ -45,43 +45,51 @@ def plot_routing_decision_map(routing_result, labels: torch.Tensor, output_dir: 
     ua = routing_result.aleatoric_scores.cpu()[row_idx, selected]
     correct = routing_result.predictions.cpu().eq(labels.cpu())
     names = routing_result.model_names or tuple(f"model_{i}" for i in range(int(selected.max().item()) + 1))
+    if routing_result.model_weights is not None and routing_result.model_weights.shape[1] >= 2:
+        color_value = routing_result.model_weights.cpu()[:, 1]
+        color_label = f"Soft-fusion weight for {names[1]}"
+    else:
+        color_value = selected.float()
+        color_label = "Selected model index"
 
     fig, ax = plt.subplots(figsize=(8, 6))
-    cmap = plt.cm.get_cmap("tab10", len(names))
-
-    for model_idx, model_name in enumerate(names):
-        model_mask = selected == model_idx
-        if not model_mask.any():
-            continue
-
-        ok = model_mask & correct
-        bad = model_mask & ~correct
-        if ok.any():
-            ax.scatter(
-                ua[ok],
-                ue[ok],
-                s=18,
-                alpha=0.55,
-                color=cmap(model_idx),
-                marker="o",
-                label=f"{model_name} correct",
-            )
-        if bad.any():
-            ax.scatter(
-                ua[bad],
-                ue[bad],
-                s=28,
-                alpha=0.9,
-                color=cmap(model_idx),
-                marker="x",
-                label=f"{model_name} incorrect",
-            )
+    ok = correct
+    bad = ~correct
+    sc = ax.scatter(
+        ua[ok],
+        ue[ok],
+        c=color_value[ok],
+        cmap="viridis",
+        vmin=0.0,
+        vmax=1.0,
+        s=22,
+        alpha=0.58,
+        marker="o",
+        linewidths=0.0,
+        label="Correct",
+    )
+    if bad.any():
+        ax.scatter(
+            ua[bad],
+            ue[bad],
+            c=color_value[bad],
+            cmap="viridis",
+            vmin=0.0,
+            vmax=1.0,
+            s=42,
+            alpha=0.95,
+            marker="x",
+            linewidths=1.4,
+            label="Incorrect",
+        )
+    cbar = fig.colorbar(sc, ax=ax)
+    cbar.set_label(color_label)
 
     ax.set_xlabel("Aleatoric uncertainty Ua")
     ax.set_ylabel("Epistemic uncertainty Ue")
-    ax.set_title("Routing Decision Map in Ua/Ue Space")
+    ax.set_title("Soft-Fusion Routing Map in Ua/Ue Space")
     ax.grid(True, alpha=0.25)
-    ax.legend(frameon=False, fontsize=8, ncol=2)
+    ax.legend(frameon=False, fontsize=9)
     fig.tight_layout()
 
     output_dir.mkdir(parents=True, exist_ok=True)
